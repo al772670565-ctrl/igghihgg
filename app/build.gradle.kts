@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.net.URI
 
 plugins {
   alias(libs.plugins.android.application)
@@ -91,6 +92,20 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+val sherpaAarFile = file("libs/sherpa-onnx-2.0.3.aar")
+if (!sherpaAarFile.exists() || sherpaAarFile.length() < 10_000_000L) {
+  sherpaAarFile.parentFile.mkdirs()
+  val partFile = file("libs/sherpa-onnx-2.0.3.aar.part")
+  URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar")
+    .toURL()
+    .openStream()
+    .use { input ->
+      partFile.outputStream().use { out -> input.copyTo(out) }
+    }
+  if (sherpaAarFile.exists()) sherpaAarFile.delete()
+  partFile.renameTo(sherpaAarFile)
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.

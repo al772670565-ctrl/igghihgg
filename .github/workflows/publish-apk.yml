@@ -1,0 +1,115 @@
+name: Publish Prebuilt Debug APK
+
+on:
+  push:
+    paths:
+      - "apk-distribution/app-debug.apk"
+      - "apk-distribution/app-debug.apk.sha256"
+      - ".github/workflows/publish-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-apk:
+    name: Validate and Publish Debug APK Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Prebuilt APK and Checksum
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          APK_PATH="apk-distribution/app-debug.apk"
+          SHA_PATH="apk-distribution/app-debug.apk.sha256"
+
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERROR: $APK_PATH does not exist." >&2
+            exit 1
+          fi
+
+          if [ ! -s "$APK_PATH" ]; then
+            echo "ERROR: $APK_PATH is empty." >&2
+            exit 1
+          fi
+
+          if [ ! -f "$SHA_PATH" ]; then
+            echo "ERROR: $SHA_PATH does not exist." >&2
+            exit 1
+          fi
+
+          RECORDED_SHA="$(awk '{print $1}' "$SHA_PATH" | tr '[:upper:]' '[:lower:]')"
+          if [[ ! "$RECORDED_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "ERROR: Recorded checksum in $SHA_PATH is invalid: '$RECORDED_SHA'" >&2
+            exit 1
+          fi
+
+          ACTUAL_SHA="$(sha256sum "$APK_PATH" | awk '{print $1}' | tr '[:upper:]' '[:lower:]')"
+          if [ "$RECORDED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "ERROR: SHA-256 mismatch! Expected $RECORDED_SHA, got $ACTUAL_SHA" >&2
+            exit 1
+          fi
+
+          if ! unzip -tq "$APK_PATH"; then
+            echo "ERROR: $APK_PATH failed archive integrity check (unzip -tq)." >&2
+            exit 1
+          fi
+
+          APK_BYTES="$(stat -c '%s' "$APK_PATH")"
+          APK_HUMAN="$(ls -lh "$APK_PATH" | awk '{print $5}')"
+          RELEASE_TAG="debug-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+
+          {
+            echo "apk_path=$APK_PATH"
+            echo "apk_bytes=$APK_BYTES"
+            echo "apk_human=$APK_HUMAN"
+            echo "sha256=$ACTUAL_SHA"
+            echo "release_tag=$RELEASE_TAG"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "APK validation succeeded ($APK_BYTES bytes, SHA-256: $ACTUAL_SHA)."
+
+      - name: Publish GitHub Release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.validate.outputs.release_tag }}
+          APK_PATH: ${{ steps.validate.outputs.apk_path }}
+          APK_SHA256: ${{ steps.validate.outputs.sha256 }}
+          APK_BYTES: ${{ steps.validate.outputs.apk_bytes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "ERROR: Release tag $RELEASE_TAG already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+
+          RELEASE_URL="$(gh release create "$RELEASE_TAG" \
+            "${APK_PATH}#app-debug.apk" \
+            --title "Debug APK (${RELEASE_TAG})" \
+            --notes "Prebuilt verified Android Debug APK.\n\n- Asset: \`app-debug.apk\`\n- Size: \`${APK_BYTES} bytes\`\n- SHA-256: \`${APK_SHA256}\`" \
+            --latest)"
+
+          echo "release_url=$RELEASE_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Write Publication Summary
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "## APK GitHub Release Published"
+            echo ""
+            echo "- **Release Tag:** \`${{ steps.validate.outputs.release_tag }}\`"
+            echo "- **APK Size:** ${{ steps.validate.outputs.apk_human }} (${{ steps.validate.outputs.apk_bytes }} bytes)"
+            echo "- **SHA-256:** \`${{ steps.validate.outputs.sha256 }}\`"
+            echo "- **GitHub Release Page:** ${{ steps.release.outputs.release_url }}"
+            echo "- **Direct Latest APK Download:** https://github.com/${{ github.repository }}/releases/latest/download/app-debug.apk"
+          } >> "$GITHUB_STEP_SUMMARY"

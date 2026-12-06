@@ -1,0 +1,6 @@
+{
+  "name": "مشكاة",
+  "description": "تطبيق مصحف المدينة النبوية الشريف بتخطيط 15 سطرًا، يعمل دون إنترنت مع نظام تحديد ذكي للآيات، وتفاسير معتمدة، وملاحظات ومحفوظات محلية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

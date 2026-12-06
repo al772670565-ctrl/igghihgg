@@ -1,0 +1,74 @@
+<resources>
+    <string name="app_name">مشكاة</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_mushaf">المصحف</string>
+    <string name="nav_recitation">التسميع</string>
+    <string name="nav_my_library">محفوظاتي</string>
+    <string name="nav_index">الفهرس</string>
+    <string name="nav_bookmarks">المحفوظات</string>
+    <string name="nav_notes">الملاحظات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="action_listen">استمع</string>
+    <string name="action_repeat">كرر</string>
+    <string name="action_tafsir">التفسير</string>
+    <string name="action_word_meanings">معاني الكلمات</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_review">مراجعة</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_add_note">ملاحظة</string>
+    <string name="action_note_short">ملاحظة</string>
+
+    <string name="copy_text_only">نسخ النص القرآني فقط</string>
+    <string name="copy_with_reference">نسخ النص مع اسم السورة ورقم الآية</string>
+    <string name="copied_to_clipboard">تم نسخ الآيات بالرسم العثماني</string>
+
+    <string name="repeat_title">تكرار التلاوة</string>
+    <string name="repeat_once">مرة واحدة</string>
+    <string name="repeat_3">٣ مرات</string>
+    <string name="repeat_5">٥ مرات</string>
+    <string name="repeat_10">١٠ مرات</string>
+    <string name="repeat_20">٢٠ مرة</string>
+    <string name="repeat_custom">عدد مخصص</string>
+    <string name="repeat_next_after">الانتقال إلى الآية التالية بعد انتهاء التكرار</string>
+    <string name="repeat_stop_after">التوقف بعد انتهاء التكرار</string>
+    <string name="repeat_start">بدء التشغيل</string>
+
+    <string name="tafsir_title">التفسير المعتمد</string>
+    <string name="tafsir_source_label">المصدر</string>
+    <string name="word_meanings_title">معاني الكلمات وغريب القرآن</string>
+
+    <string name="save_bookmark_title">حفظ في المحفوظات</string>
+    <string name="folder_new">إنشاء مجلد جديد</string>
+    <string name="folder_name_hint">اسم المجلد</string>
+    <string name="bookmark_desc_hint">وصف شخصي (اختياري)</string>
+    <string name="saved_success">تم الحفظ في المحفوظات</string>
+
+    <string name="note_title_add">إضافة ملاحظة للآية</string>
+    <string name="note_title_edit">تعديل الملاحظة</string>
+    <string name="note_hint">اكتب تأملك أو ملاحظتك الشخصية هنا…</string>
+    <string name="note_saved">تم حفظ الملاحظة محليًا</string>
+    <string name="note_deleted">تم حذف الملاحظة</string>
+
+    <string name="share_card_title">مشاركة بطاقة قرآنية</string>
+    <string name="share_theme_light">فاتح</string>
+    <string name="share_theme_dark">داكن</string>
+    <string name="share_theme_paper">ورقي</string>
+    <string name="share_theme_green">أخضر هادئ</string>
+    <string name="share_now">مشاركة البطاقة</string>
+
+    <string name="theme_section_title">المظهر</string>
+    <string name="theme_light">الوضع الفاتح</string>
+    <string name="theme_dark">الوضع الداكن</string>
+    <string name="theme_system">مظهر النظام</string>
+
+    <string name="reciter_section_title">القارئ</string>
+    <string name="recitation_plan_title">نموذج التسميع المحلي دون إنترنت</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="close">إغلاق</string>
+    <string name="confirm">تأكيد</string>
+</resources>

@@ -51,7 +51,8 @@ data class MushafWord(
     val positionInAyah: Int,
     val charType: String,
     val textUthmani: String,
-    val textQpcHafs: String
+    val textQpcHafs: String,
+    val textQpcV2: String = textQpcHafs
 ) {
     val isEndMarker: Boolean get() = charType == "end"
 }
@@ -66,13 +67,16 @@ sealed interface MushafLineItem {
 
     data class BasmalahLine(
         override val lineNumber: Int,
-        val surahId: Int
+        val words: List<MushafWord> = emptyList(),
+        val surahId: Int = 0
     ) : MushafLineItem
 
     data class WordsLine(
         override val lineNumber: Int,
         val words: List<MushafWord>,
-        val isCentered: Boolean
+        val isCentered: Boolean,
+        val firstWordId: Int = 0,
+        val lastWordId: Int = 0
     ) : MushafLineItem
 }
 

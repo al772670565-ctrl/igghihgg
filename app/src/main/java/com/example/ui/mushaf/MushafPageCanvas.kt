@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,6 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,26 +38,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.domain.model.Ayah
 import com.example.domain.model.MushafLineItem
 import com.example.domain.model.MushafPageData
-import com.example.domain.model.MushafWord
 import com.example.domain.model.toArabicIndicDigits
+import com.example.recitation.RecitationWordStatus
 import com.example.selection.AyahSelectionHandlesOverlay
 import com.example.selection.AyahSelectionHighlightLayer
 import com.example.selection.SelectedAyahRange
@@ -66,36 +66,16 @@ import com.example.selection.computeSelectionLineRects
 import com.example.selection.computeSelectionVisualAnchor
 import com.example.selection.hitTestAyahId
 import com.example.ui.theme.LocalMishkahColors
-import com.example.ui.theme.UthmaniQuranFamily
-import kotlin.math.max
-import kotlin.math.min
-
-private data class BuiltLineText(
-    val text: String,
-    val wordSpans: List<Triple<MushafWord, Int, Int>>
-)
-
-private fun buildLineTextAndSpans(words: List<MushafWord>): BuiltLineText {
-    val sb = StringBuilder()
-    val spans = ArrayList<Triple<MushafWord, Int, Int>>(words.size)
-    words.forEachIndexed { idx, w ->
-        if (idx > 0) {
-            sb.append(if (w.isEndMarker) '\u00A0' else ' ')
-        }
-        val start = sb.length
-        sb.append(w.textQpcHafs)
-        val end = sb.length
-        spans.add(Triple(w, start, end))
-    }
-    return BuiltLineText(sb.toString(), spans)
-}
 
 /**
- * Renders a single authentic 15-line Madani Mushaf page with:
- * - Uncluttered top/bottom metadata matching traditional print & Attachment 1
- * - Fixed line-by-line word placement (zero TextFlow re-wrapping)
- * - Word-level bounds tracking for Smart Ayah Selection, highlights, and handles
- * - Subtle note indicator for ayahs containing local notes
+ * Renders a single KFGQPC V2 (1421H) Mushaf page:
+ * - Every line strictly built from QUL layout rows (page_number, line_number, line_type, is_centered, first_word_id, last_word_id)
+ * - Dedicated QPC V2 glyph font per page (p1.ttf..p604.ttf)
+ * - Non-centered lines stretch edge-to-edge with 8.dp horizontal margins
+ * - Font size calculated from widest line + available height (no clipping, no wrapping, no scrolling, no letter spacing)
+ * - Pages 1 & 2 centered and closely spaced in the vertical middle
+ * - Surah headers rendered from surah-name-v4.ttf + ligatures.json with uniform frame & size
+ * - Basmalah rendered from Ayah 1:1 words in p1.ttf without ayah number
  */
 @Composable
 fun MushafPageCanvas(
@@ -108,7 +88,7 @@ fun MushafPageCanvas(
     onToggleKhatmahRead: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
     onOpenIndex: () -> Unit = {},
-    recitationWordStatuses: Map<Pair<Int, Int>, com.example.recitation.RecitationWordStatus> = emptyMap(),
+    recitationWordStatuses: Map<Pair<Int, Int>, RecitationWordStatus> = emptyMap(),
     onTogglePageBookmark: () -> Unit,
     onLongPressAyah: (Ayah) -> Unit,
     onDragToAyahId: (Int) -> Unit,
@@ -119,8 +99,26 @@ fun MushafPageCanvas(
     onSelectionAnchorChanged: (SelectionVisualAnchor?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
     val colors = LocalMishkahColors.current
     val ayahById = remember(pageData.ayahsOnPage) { pageData.ayahsOnPage.associateBy { it.id } }
+
+    val pageTypeface = remember(context, pageData.pageNumber) {
+        QpcV2FontManager.getPageTypeface(context, pageData.pageNumber)
+    }
+    val pageFontFamily = remember(context, pageData.pageNumber) {
+        QpcV2FontManager.getPageFontFamily(context, pageData.pageNumber)
+    }
+    val p1Typeface = remember(context) {
+        QpcV2FontManager.getPageTypeface(context, 1)
+    }
+    val surahTypeface = remember(context) {
+        QpcV2FontManager.getSurahNamesTypeface(context)
+    }
+    val ligatureChars = remember(context) {
+        QpcV2FontManager.getLigatureCharsMap(context)
+    }
 
     var pageRootCoords by remember(pageData.pageNumber) { mutableStateOf<LayoutCoordinates?>(null) }
     val lineBoundsMap = remember(pageData.pageNumber) { mutableStateMapOf<Int, List<WordVisualBounds>>() }
@@ -141,16 +139,16 @@ fun MushafPageCanvas(
         modifier = modifier
             .fillMaxSize()
             .background(colors.pageBackground)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(vertical = 4.dp)
             .testTag("mushaf_page_${pageData.pageNumber}")
     ) {
-        // Top Mushaf Metadata Row (RTL: Juz on Right, subtle utility icons in Center, Surah on Left)
+        // Top Mushaf Metadata Row
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp)
         ) {
             Text(
                 text = "الجزء ${pageData.juzNumber.toArabicIndicDigits()}",
@@ -195,11 +193,12 @@ fun MushafPageCanvas(
             )
         }
 
-        // Main 15-line Mushaf Body Container with Word-Level Selection Overlay
+        // Main Mushaf Lines Body with 8.dp edge-to-edge horizontal margin
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .padding(horizontal = 8.dp)
                 .onGloballyPositioned { pageRootCoords = it }
                 .pointerInput(pageData.pageNumber, selectedRange) {
                     detectTapGestures(
@@ -234,16 +233,36 @@ fun MushafPageCanvas(
                     )
                 }
         ) {
-            val isFatihaOrBaqarahStart = pageData.pageNumber == 1 || pageData.pageNumber == 2
-            val totalSlots = if (isFatihaOrBaqarahStart) 9 else 15
-            val slotHeightDp = maxHeight / totalSlots
+            val availableWidthPx = with(density) { maxWidth.toPx() }
+            val availableHeightPx = with(density) { maxHeight.toPx() }
+            val typo = remember(
+                pageData.pageNumber,
+                pageData.lines,
+                availableWidthPx,
+                availableHeightPx,
+                density.density
+            ) {
+                QpcV2FontManager.computePageTypographyPx(
+                    pageNumber = pageData.pageNumber,
+                    lines = pageData.lines,
+                    availableWidthPx = availableWidthPx,
+                    availableHeightPx = availableHeightPx,
+                    density = density.density,
+                    pageTypeface = pageTypeface,
+                    p1Typeface = p1Typeface,
+                    surahTypeface = surahTypeface,
+                    ligatureChars = ligatureChars
+                )
+            }
 
-            // Compute comfortable font size proportional to available width & slot height
-            // without reflowing words across lines.
-            val widthScaledSp = (maxWidth.value / 17.2f)
-            val heightScaledSp = (slotHeightDp.value * 0.56f)
-            val baseFontSize: TextUnit = min(widthScaledSp, heightScaledSp).coerceIn(17.5f, 26f).sp
-            val lineHeightSp: TextUnit = (slotHeightDp.value * 0.88f).coerceAtLeast(baseFontSize.value * 1.28f).sp
+            val fontSizeSp = with(density) { typo.fontSizePx.toSp() }
+            val lineHeightSp = with(density) { typo.lineHeightPx.toSp() }
+            val slotHeightDp = with(density) { typo.slotHeightPx.toDp() }
+            val fixedGapDp = with(density) { typo.fixedLineGapPx.toDp() }
+            val surahHeaderHeightDp = with(density) { typo.surahHeaderHeightPx.toDp() }
+            val surahHeaderFontSp = with(density) { typo.surahHeaderFontSizePx.toSp() }
+            val basmalahFontSp = with(density) { typo.basmalahFontSizePx.toSp() }
+            val centeredWordGapDp = with(density) { (typo.fontSizePx * 0.14f).toDp() }
 
             // Highlight Layer behind Quran text
             AyahSelectionHighlightLayer(
@@ -251,52 +270,69 @@ fun MushafPageCanvas(
                 selectedRange = selectedRange
             )
 
-            // 15 Fixed Mushaf Lines
-            Column(
-                verticalArrangement = if (isFatihaOrBaqarahStart) Arrangement.Center else Arrangement.SpaceEvenly,
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                for (lineItem in pageData.lines) {
-                    when (lineItem) {
-                        is MushafLineItem.SurahHeaderLine -> {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(slotHeightDp)
-                            ) {
-                                SurahHeaderBanner(surah = lineItem.surah)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(
+                    verticalArrangement = if (typo.isCenteredGroupedPage) {
+                        Arrangement.spacedBy(fixedGapDp, Alignment.CenterVertically)
+                    } else {
+                        Arrangement.Top
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    for (lineItem in pageData.lines) {
+                        when (lineItem) {
+                            is MushafLineItem.SurahHeaderLine -> {
+                                val rowH = if (typo.isCenteredGroupedPage) surahHeaderHeightDp else slotHeightDp
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(rowH)
+                                ) {
+                                    SurahHeaderBanner(
+                                        surah = lineItem.surah,
+                                        bannerHeightDp = surahHeaderHeightDp,
+                                        fontSize = surahHeaderFontSp
+                                    )
+                                }
                             }
-                        }
 
-                        is MushafLineItem.BasmalahLine -> {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(slotHeightDp)
-                            ) {
-                                BasmalahLineView()
+                            is MushafLineItem.BasmalahLine -> {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(slotHeightDp)
+                                ) {
+                                    BasmalahLineView(
+                                        words = lineItem.words,
+                                        fontSize = basmalahFontSp,
+                                        lineHeight = lineHeightSp,
+                                        lineNumber = lineItem.lineNumber
+                                    )
+                                }
                             }
-                        }
 
-                        is MushafLineItem.WordsLine -> {
-                            val hasNoteOnLine = lineItem.words.any { it.isEndMarker && it.ayahId in notedAyahIds }
-                            MushafWordsLineRow(
-                                lineItem = lineItem,
-                                fontSize = baseFontSize,
-                                lineHeight = lineHeightSp,
-                                showNoteIndicator = hasNoteOnLine,
-                                recitationWordStatuses = recitationWordStatuses,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(slotHeightDp),
-                                onLineBoundsMeasured = { bounds ->
-                                    lineBoundsMap[lineItem.lineNumber] = bounds
-                                },
-                                pageRootCoordsProvider = { pageRootCoords }
-                            )
+                            is MushafLineItem.WordsLine -> {
+                                val hasNoteOnLine = lineItem.words.any { it.isEndMarker && it.ayahId in notedAyahIds }
+                                MushafWordsLineRow(
+                                    lineItem = lineItem,
+                                    pageFontFamily = pageFontFamily,
+                                    fontSize = fontSizeSp,
+                                    lineHeight = lineHeightSp,
+                                    centeredWordGapDp = centeredWordGapDp,
+                                    showNoteIndicator = hasNoteOnLine,
+                                    recitationWordStatuses = recitationWordStatuses,
+                                    pageRootCoords = pageRootCoords,
+                                    onLineBoundsMeasured = { bounds ->
+                                        lineBoundsMap[lineItem.lineNumber] = bounds
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(slotHeightDp)
+                                )
+                            }
                         }
                     }
                 }
@@ -316,13 +352,13 @@ fun MushafPageCanvas(
             )
         }
 
-        // Bottom Mushaf Metadata Row (RTL: Hizb on Right, Page Number in Center)
+        // Bottom Mushaf Metadata Row
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .padding(horizontal = 8.dp, vertical = 2.dp)
         ) {
             Text(
                 text = "الحزب ${pageData.hizbNumber.toArabicIndicDigits()}",
@@ -342,104 +378,98 @@ fun MushafPageCanvas(
 @Composable
 private fun MushafWordsLineRow(
     lineItem: MushafLineItem.WordsLine,
+    pageFontFamily: androidx.compose.ui.text.font.FontFamily,
     fontSize: TextUnit,
     lineHeight: TextUnit,
+    centeredWordGapDp: androidx.compose.ui.unit.Dp,
     showNoteIndicator: Boolean,
-    recitationWordStatuses: Map<Pair<Int, Int>, com.example.recitation.RecitationWordStatus>,
-    pageRootCoordsProvider: () -> LayoutCoordinates?,
+    recitationWordStatuses: Map<Pair<Int, Int>, RecitationWordStatus>,
+    pageRootCoords: LayoutCoordinates?,
     onLineBoundsMeasured: (List<WordVisualBounds>) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalMishkahColors.current
-    val built = remember(lineItem.words) { buildLineTextAndSpans(lineItem.words) }
-    val annotatedLine = remember(built, recitationWordStatuses, colors.mushafText) {
-        if (recitationWordStatuses.isEmpty()) {
-            AnnotatedString(built.text)
-        } else {
-            buildAnnotatedString {
-                var cursor = 0
-                built.wordSpans.forEach { (word, start, end) ->
-                    if (start > cursor) {
-                        append(built.text.substring(cursor, start))
-                    }
-                    val status = recitationWordStatuses[word.ayahId to word.positionInAyah]
-                    val spanColor = when (status) {
-                        com.example.recitation.RecitationWordStatus.VERIFIED_GREEN -> androidx.compose.ui.graphics.Color(0xFF2E7D32)
-                        com.example.recitation.RecitationWordStatus.CONFIRMED_ERROR_RED -> androidx.compose.ui.graphics.Color(0xFFC62828)
-                        com.example.recitation.RecitationWordStatus.UNCERTAIN_ORANGE -> androidx.compose.ui.graphics.Color(0xFFD97706)
-                        else -> colors.mushafText
-                    }
-                    if (status != null && status != com.example.recitation.RecitationWordStatus.PENDING_GRAY) {
-                        withStyle(SpanStyle(color = spanColor)) {
-                            append(built.text.substring(start, end))
-                        }
-                    } else {
-                        append(built.text.substring(start, end))
-                    }
-                    cursor = end
-                }
-                if (cursor < built.text.length) append(built.text.substring(cursor))
+    val recordedCoords = remember(lineItem.lineNumber, lineItem.words) { HashMap<Int, LayoutCoordinates>(lineItem.words.size) }
+    val lastPublishedRects = remember(lineItem.lineNumber, lineItem.words) { HashMap<Int, Rect>(lineItem.words.size) }
+
+    fun recomputeLineBounds() {
+        val root = pageRootCoords ?: return
+        if (!root.isAttached || recordedCoords.size < lineItem.words.size) return
+        var changed = false
+        val measured = ArrayList<WordVisualBounds>(lineItem.words.size)
+        for (w in lineItem.words) {
+            val coords = recordedCoords[w.id] ?: return
+            if (!coords.isAttached) return
+            val topLeft = root.localPositionOf(coords, Offset.Zero)
+            val sz = coords.size
+            val rect = Rect(
+                left = topLeft.x,
+                top = topLeft.y,
+                right = topLeft.x + sz.width.toFloat().coerceAtLeast(4f),
+                bottom = topLeft.y + sz.height.toFloat().coerceAtLeast(4f)
+            )
+            if (lastPublishedRects[w.id] != rect) {
+                lastPublishedRects[w.id] = rect
+                changed = true
             }
+            measured.add(WordVisualBounds(w, rect))
+        }
+        if (changed) {
+            onLineBoundsMeasured(measured)
         }
     }
-    var textCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var lastLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
-    fun recomputeBounds() {
-        val layout = lastLayout ?: return
-        val tc = textCoords ?: return
-        val root = pageRootCoordsProvider() ?: return
-        if (!tc.isAttached || !root.isAttached) return
-        val offsetInPage = root.localPositionOf(tc, Offset.Zero)
-        val lineTop = layout.getLineTop(0)
-        val lineBottom = layout.getLineBottom(0)
-        val measured = built.wordSpans.mapNotNull { (word, start, end) ->
-            if (start >= end || end > built.text.length) return@mapNotNull null
-            val x1 = runCatching { layout.getHorizontalPosition(start, usePrimaryDirection = true) }.getOrNull()
-                ?: return@mapNotNull null
-            val x2 = runCatching { layout.getHorizontalPosition(end, usePrimaryDirection = true) }.getOrNull()
-                ?: return@mapNotNull null
-            val left = min(x1, x2) + offsetInPage.x
-            val right = max(x1, x2) + offsetInPage.x
-            val top = lineTop + offsetInPage.y
-            val bottom = lineBottom + offsetInPage.y
-            WordVisualBounds(
-                word = word,
-                rect = Rect(left, top, max(left + 4f, right), max(top + 4f, bottom))
-            )
-        }
-        onLineBoundsMeasured(measured)
+    SideEffect {
+        recomputeLineBounds()
+    }
+
+    val arrangement = when {
+        lineItem.isCentered -> Arrangement.spacedBy(centeredWordGapDp, Alignment.CenterHorizontally)
+        lineItem.words.size > 1 -> Arrangement.SpaceBetween
+        else -> Arrangement.Start
     }
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
     ) {
-        Text(
-            text = annotatedLine,
-            maxLines = 1,
-            softWrap = false,
-            style = TextStyle(
-                fontFamily = UthmaniQuranFamily,
-                fontSize = fontSize,
-                lineHeight = lineHeight,
-                color = colors.mushafText,
-                textAlign = TextAlign.Center,
-                textDirection = TextDirection.Rtl
-            ),
-            onTextLayout = { result ->
-                lastLayout = result
-                recomputeBounds()
-            },
+        Row(
+            horizontalArrangement = arrangement,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = if (lineItem.isCentered) 10.dp else 2.dp)
-                .onGloballyPositioned { coords ->
-                    textCoords = coords
-                    recomputeBounds()
-                }
                 .testTag("mushaf_line_${lineItem.lineNumber}")
-        )
+        ) {
+            for (word in lineItem.words) {
+                val status = recitationWordStatuses[word.ayahId to word.positionInAyah]
+                val wordColor = when (status) {
+                    RecitationWordStatus.VERIFIED_GREEN -> Color(0xFF2E7D32)
+                    RecitationWordStatus.CONFIRMED_ERROR_RED -> Color(0xFFC62828)
+                    RecitationWordStatus.UNCERTAIN_ORANGE -> Color(0xFFD97706)
+                    else -> colors.mushafText
+                }
+
+                Text(
+                    text = word.textQpcV2,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                    style = TextStyle(
+                        fontFamily = pageFontFamily,
+                        fontSize = fontSize,
+                        lineHeight = lineHeight,
+                        color = wordColor,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    modifier = Modifier
+                        .alignByBaseline()
+                        .onGloballyPositioned { coords ->
+                            recordedCoords[word.id] = coords
+                            recomputeLineBounds()
+                        }
+                )
+            }
+        }
 
         if (showNoteIndicator) {
             Icon(
@@ -447,9 +477,9 @@ private fun MushafWordsLineRow(
                 contentDescription = "توجد ملاحظة شخصية",
                 tint = colors.noteIndicator,
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(14.dp)
-                    .background(colors.surahBannerBg, RoundedCornerShape(4.dp))
+                    .align(Alignment.TopEnd)
+                    .size(12.dp)
+                    .background(colors.surahBannerBg, RoundedCornerShape(3.dp))
                     .testTag("ayah_note_indicator_line_${lineItem.lineNumber}")
             )
         }

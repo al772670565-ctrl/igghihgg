@@ -164,3 +164,54 @@ data class AyahSearchIndexEntity(
     val textNormalized: String
 )
 
+@Entity(
+    tableName = "mushaf_v2_layout",
+    indices = [Index(value = ["pageNumber"])]
+)
+data class MushafV2LayoutEntity(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val pageNumber: Int,
+    val lineNumber: Int,
+    val lineType: String,
+    val isCentered: Int,
+    val firstWordId: Int?,
+    val lastWordId: Int?,
+    val surahNumber: Int?
+)
+
+@Entity(
+    tableName = "mushaf_v2_words",
+    indices = [
+        Index(value = ["pageNumber"]),
+        Index(value = ["ayahId"])
+    ]
+)
+data class MushafV2WordEntity(
+    @PrimaryKey val id: Int,
+    val pageNumber: Int,
+    val lineNumber: Int,
+    val positionInLine: Int,
+    val surahId: Int,
+    val ayahNumber: Int,
+    val ayahId: Int,
+    val verseKey: String,
+    val positionInAyah: Int,
+    val charType: String,
+    val textQpcV2: String
+) {
+    fun toDomain() = MushafWord(
+        id = id,
+        pageNumber = pageNumber,
+        lineNumber = lineNumber,
+        wordIndexInPage = positionInLine,
+        surahId = surahId,
+        ayahNumber = ayahNumber,
+        verseKey = verseKey,
+        ayahId = ayahId,
+        positionInAyah = positionInAyah,
+        charType = charType,
+        textUthmani = textQpcV2,
+        textQpcHafs = textQpcV2,
+        textQpcV2 = textQpcV2
+    )
+}

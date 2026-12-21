@@ -1,0 +1,692 @@
+{
+  "surah114": {
+    "ligature": "surah114",
+    "glyphId": 138,
+    "codepoint": 57458,
+    "char": ""
+  },
+  "surah113": {
+    "ligature": "surah113",
+    "glyphId": 137,
+    "codepoint": 57457,
+    "char": ""
+  },
+  "surah112": {
+    "ligature": "surah112",
+    "glyphId": 136,
+    "codepoint": 57456,
+    "char": ""
+  },
+  "surah111": {
+    "ligature": "surah111",
+    "glyphId": 135,
+    "codepoint": 57455,
+    "char": ""
+  },
+  "surah110": {
+    "ligature": "surah110",
+    "glyphId": 134,
+    "codepoint": 57454,
+    "char": ""
+  },
+  "surah109": {
+    "ligature": "surah109",
+    "glyphId": 133,
+    "codepoint": 57453,
+    "char": ""
+  },
+  "surah108": {
+    "ligature": "surah108",
+    "glyphId": 132,
+    "codepoint": 57452,
+    "char": ""
+  },
+  "surah107": {
+    "ligature": "surah107",
+    "glyphId": 131,
+    "codepoint": 57451,
+    "char": ""
+  },
+  "surah106": {
+    "ligature": "surah106",
+    "glyphId": 130,
+    "codepoint": 57450,
+    "char": ""
+  },
+  "surah105": {
+    "ligature": "surah105",
+    "glyphId": 129,
+    "codepoint": 57449,
+    "char": ""
+  },
+  "surah104": {
+    "ligature": "surah104",
+    "glyphId": 128,
+    "codepoint": 57448,
+    "char": ""
+  },
+  "surah103": {
+    "ligature": "surah103",
+    "glyphId": 127,
+    "codepoint": 57447,
+    "char": ""
+  },
+  "surah102": {
+    "ligature": "surah102",
+    "glyphId": 126,
+    "codepoint": 57446,
+    "char": ""
+  },
+  "surah101": {
+    "ligature": "surah101",
+    "glyphId": 125,
+    "codepoint": 57445,
+    "char": ""
+  },
+  "surah100": {
+    "ligature": "surah100",
+    "glyphId": 124,
+    "codepoint": 57444,
+    "char": ""
+  },
+  "surah099": {
+    "ligature": "surah099",
+    "glyphId": 123,
+    "codepoint": 57443,
+    "char": ""
+  },
+  "surah098": {
+    "ligature": "surah098",
+    "glyphId": 122,
+    "codepoint": 57442,
+    "char": ""
+  },
+  "surah097": {
+    "ligature": "surah097",
+    "glyphId": 121,
+    "codepoint": 57441,
+    "char": ""
+  },
+  "surah096": {
+    "ligature": "surah096",
+    "glyphId": 120,
+    "codepoint": 57440,
+    "char": ""
+  },
+  "surah095": {
+    "ligature": "surah095",
+    "glyphId": 119,
+    "codepoint": 57439,
+    "char": ""
+  },
+  "surah094": {
+    "ligature": "surah094",
+    "glyphId": 118,
+    "codepoint": 57438,
+    "char": ""
+  },
+  "surah093": {
+    "ligature": "surah093",
+    "glyphId": 117,
+    "codepoint": 57437,
+    "char": ""
+  },
+  "surah092": {
+    "ligature": "surah092",
+    "glyphId": 116,
+    "codepoint": 57436,
+    "char": ""
+  },
+  "surah091": {
+    "ligature": "surah091",
+    "glyphId": 115,
+    "codepoint": 57435,
+    "char": ""
+  },
+  "surah090": {
+    "ligature": "surah090",
+    "glyphId": 114,
+    "codepoint": 57434,
+    "char": ""
+  },
+  "surah089": {
+    "ligature": "surah089",
+    "glyphId": 113,
+    "codepoint": 57433,
+    "char": ""
+  },
+  "surah088": {
+    "ligature": "surah088",
+    "glyphId": 112,
+    "codepoint": 57432,
+    "char": ""
+  },
+  "surah087": {
+    "ligature": "surah087",
+    "glyphId": 111,
+    "codepoint": 57431,
+    "char": ""
+  },
+  "surah086": {
+    "ligature": "surah086",
+    "glyphId": 110,
+    "codepoint": 57430,
+    "char": ""
+  },
+  "surah085": {
+    "ligature": "surah085",
+    "glyphId": 109,
+    "codepoint": 57429,
+    "char": ""
+  },
+  "surah084": {
+    "ligature": "surah084",
+    "glyphId": 108,
+    "codepoint": 57428,
+    "char": ""
+  },
+  "surah083": {
+    "ligature": "surah083",
+    "glyphId": 107,
+    "codepoint": 57427,
+    "char": ""
+  },
+  "surah082": {
+    "ligature": "surah082",
+    "glyphId": 106,
+    "codepoint": 57426,
+    "char": ""
+  },
+  "surah081": {
+    "ligature": "surah081",
+    "glyphId": 105,
+    "codepoint": 57425,
+    "char": ""
+  },
+  "surah080": {
+    "ligature": "surah080",
+    "glyphId": 104,
+    "codepoint": 57424,
+    "char": ""
+  },
+  "surah079": {
+    "ligature": "surah079",
+    "glyphId": 103,
+    "codepoint": 57423,
+    "char": ""
+  },
+  "surah078": {
+    "ligature": "surah078",
+    "glyphId": 102,
+    "codepoint": 57422,
+    "char": ""
+  },
+  "surah077": {
+    "ligature": "surah077",
+    "glyphId": 101,
+    "codepoint": 57421,
+    "char": ""
+  },
+  "surah076": {
+    "ligature": "surah076",
+    "glyphId": 100,
+    "codepoint": 57420,
+    "char": ""
+  },
+  "surah075": {
+    "ligature": "surah075",
+    "glyphId": 99,
+    "codepoint": 57419,
+    "char": ""
+  },
+  "surah074": {
+    "ligature": "surah074",
+    "glyphId": 98,
+    "codepoint": 57418,
+    "char": ""
+  },
+  "surah073": {
+    "ligature": "surah073",
+    "glyphId": 97,
+    "codepoint": 57417,
+    "char": ""
+  },
+  "surah072": {
+    "ligature": "surah072",
+    "glyphId": 96,
+    "codepoint": 57416,
+    "char": ""
+  },
+  "surah071": {
+    "ligature": "surah071",
+    "glyphId": 95,
+    "codepoint": 57415,
+    "char": ""
+  },
+  "surah070": {
+    "ligature": "surah070",
+    "glyphId": 94,
+    "codepoint": 57414,
+    "char": ""
+  },
+  "surah069": {
+    "ligature": "surah069",
+    "glyphId": 93,
+    "codepoint": 57413,
+    "char": ""
+  },
+  "surah068": {
+    "ligature": "surah068",
+    "glyphId": 92,
+    "codepoint": 57412,
+    "char": ""
+  },
+  "surah067": {
+    "ligature": "surah067",
+    "glyphId": 91,
+    "codepoint": 57411,
+    "char": ""
+  },
+  "surah066": {
+    "ligature": "surah066",
+    "glyphId": 90,
+    "codepoint": 57410,
+    "char": ""
+  },
+  "surah065": {
+    "ligature": "surah065",
+    "glyphId": 89,
+    "codepoint": 57409,
+    "char": ""
+  },
+  "surah064": {
+    "ligature": "surah064",
+    "glyphId": 88,
+    "codepoint": 57408,
+    "char": ""
+  },
+  "surah063": {
+    "ligature": "surah063",
+    "glyphId": 87,
+    "codepoint": 57407,
+    "char": ""
+  },
+  "surah062": {
+    "ligature": "surah062",
+    "glyphId": 86,
+    "codepoint": 57406,
+    "char": ""
+  },
+  "surah061": {
+    "ligature": "surah061",
+    "glyphId": 85,
+    "codepoint": 57405,
+    "char": ""
+  },
+  "surah060": {
+    "ligature": "surah060",
+    "glyphId": 84,
+    "codepoint": 57404,
+    "char": ""
+  },
+  "surah059": {
+    "ligature": "surah059",
+    "glyphId": 83,
+    "codepoint": 57403,
+    "char": ""
+  },
+  "surah058": {
+    "ligature": "surah058",
+    "glyphId": 82,
+    "codepoint": 57402,
+    "char": ""
+  },
+  "surah057": {
+    "ligature": "surah057",
+    "glyphId": 81,
+    "codepoint": 57401,
+    "char": ""
+  },
+  "surah056": {
+    "ligature": "surah056",
+    "glyphId": 80,
+    "codepoint": 57400,
+    "char": ""
+  },
+  "surah055": {
+    "ligature": "surah055",
+    "glyphId": 79,
+    "codepoint": 57399,
+    "char": ""
+  },
+  "surah054": {
+    "ligature": "surah054",
+    "glyphId": 78,
+    "codepoint": 57398,
+    "char": ""
+  },
+  "surah053": {
+    "ligature": "surah053",
+    "glyphId": 77,
+    "codepoint": 57397,
+    "char": ""
+  },
+  "surah052": {
+    "ligature": "surah052",
+    "glyphId": 76,
+    "codepoint": 57396,
+    "char": ""
+  },
+  "surah051": {
+    "ligature": "surah051",
+    "glyphId": 75,
+    "codepoint": 57395,
+    "char": ""
+  },
+  "surah050": {
+    "ligature": "surah050",
+    "glyphId": 74,
+    "codepoint": 57394,
+    "char": ""
+  },
+  "surah049": {
+    "ligature": "surah049",
+    "glyphId": 73,
+    "codepoint": 57393,
+    "char": ""
+  },
+  "surah048": {
+    "ligature": "surah048",
+    "glyphId": 72,
+    "codepoint": 57392,
+    "char": ""
+  },
+  "surah047": {
+    "ligature": "surah047",
+    "glyphId": 71,
+    "codepoint": 57391,
+    "char": ""
+  },
+  "surah046": {
+    "ligature": "surah046",
+    "glyphId": 70,
+    "codepoint": 57390,
+    "char": ""
+  },
+  "surah045": {
+    "ligature": "surah045",
+    "glyphId": 69,
+    "codepoint": 57389,
+    "char": ""
+  },
+  "surah044": {
+    "ligature": "surah044",
+    "glyphId": 68,
+    "codepoint": 57388,
+    "char": ""
+  },
+  "surah043": {
+    "ligature": "surah043",
+    "glyphId": 67,
+    "codepoint": 57387,
+    "char": ""
+  },
+  "surah042": {
+    "ligature": "surah042",
+    "glyphId": 66,
+    "codepoint": 57386,
+    "char": ""
+  },
+  "surah041": {
+    "ligature": "surah041",
+    "glyphId": 65,
+    "codepoint": 57385,
+    "char": ""
+  },
+  "surah040": {
+    "ligature": "surah040",
+    "glyphId": 64,
+    "codepoint": 57384,
+    "char": ""
+  },
+  "surah039": {
+    "ligature": "surah039",
+    "glyphId": 63,
+    "codepoint": 57383,
+    "char": ""
+  },
+  "surah038": {
+    "ligature": "surah038",
+    "glyphId": 62,
+    "codepoint": 57382,
+    "char": ""
+  },
+  "surah037": {
+    "ligature": "surah037",
+    "glyphId": 61,
+    "codepoint": 57381,
+    "char": ""
+  },
+  "surah036": {
+    "ligature": "surah036",
+    "glyphId": 60,
+    "codepoint": 57380,
+    "char": ""
+  },
+  "surah035": {
+    "ligature": "surah035",
+    "glyphId": 59,
+    "codepoint": 57379,
+    "char": ""
+  },
+  "surah034": {
+    "ligature": "surah034",
+    "glyphId": 58,
+    "codepoint": 57378,
+    "char": ""
+  },
+  "surah033": {
+    "ligature": "surah033",
+    "glyphId": 57,
+    "codepoint": 57377,
+    "char": ""
+  },
+  "surah032": {
+    "ligature": "surah032",
+    "glyphId": 56,
+    "codepoint": 57376,
+    "char": ""
+  },
+  "surah031": {
+    "ligature": "surah031",
+    "glyphId": 55,
+    "codepoint": 57375,
+    "char": ""
+  },
+  "surah030": {
+    "ligature": "surah030",
+    "glyphId": 54,
+    "codepoint": 57374,
+    "char": ""
+  },
+  "surah029": {
+    "ligature": "surah029",
+    "glyphId": 53,
+    "codepoint": 57373,
+    "char": ""
+  },
+  "surah028": {
+    "ligature": "surah028",
+    "glyphId": 52,
+    "codepoint": 57372,
+    "char": ""
+  },
+  "surah027": {
+    "ligature": "surah027",
+    "glyphId": 51,
+    "codepoint": 57371,
+    "char": ""
+  },
+  "surah026": {
+    "ligature": "surah026",
+    "glyphId": 50,
+    "codepoint": 57370,
+    "char": ""
+  },
+  "surah025": {
+    "ligature": "surah025",
+    "glyphId": 49,
+    "codepoint": 57369,
+    "char": ""
+  },
+  "surah024": {
+    "ligature": "surah024",
+    "glyphId": 48,
+    "codepoint": 57368,
+    "char": ""
+  },
+  "surah023": {
+    "ligature": "surah023",
+    "glyphId": 47,
+    "codepoint": 57367,
+    "char": ""
+  },
+  "surah022": {
+    "ligature": "surah022",
+    "glyphId": 46,
+    "codepoint": 57366,
+    "char": ""
+  },
+  "surah021": {
+    "ligature": "surah021",
+    "glyphId": 45,
+    "codepoint": 57365,
+    "char": ""
+  },
+  "surah020": {
+    "ligature": "surah020",
+    "glyphId": 44,
+    "codepoint": 57364,
+    "char": ""
+  },
+  "surah019": {
+    "ligature": "surah019",
+    "glyphId": 43,
+    "codepoint": 57363,
+    "char": ""
+  },
+  "surah018": {
+    "ligature": "surah018",
+    "glyphId": 42,
+    "codepoint": 57362,
+    "char": ""
+  },
+  "surah017": {
+    "ligature": "surah017",
+    "glyphId": 41,
+    "codepoint": 57361,
+    "char": ""
+  },
+  "surah016": {
+    "ligature": "surah016",
+    "glyphId": 40,
+    "codepoint": 57360,
+    "char": ""
+  },
+  "surah015": {
+    "ligature": "surah015",
+    "glyphId": 39,
+    "codepoint": 57359,
+    "char": ""
+  },
+  "surah014": {
+    "ligature": "surah014",
+    "glyphId": 38,
+    "codepoint": 57358,
+    "char": ""
+  },
+  "surah013": {
+    "ligature": "surah013",
+    "glyphId": 37,
+    "codepoint": 57357,
+    "char": ""
+  },
+  "surah012": {
+    "ligature": "surah012",
+    "glyphId": 36,
+    "codepoint": 57356,
+    "char": ""
+  },
+  "surah011": {
+    "ligature": "surah011",
+    "glyphId": 35,
+    "codepoint": 57355,
+    "char": ""
+  },
+  "surah010": {
+    "ligature": "surah010",
+    "glyphId": 34,
+    "codepoint": 57354,
+    "char": ""
+  },
+  "surah009": {
+    "ligature": "surah009",
+    "glyphId": 33,
+    "codepoint": 57353,
+    "char": ""
+  },
+  "surah008": {
+    "ligature": "surah008",
+    "glyphId": 32,
+    "codepoint": 57352,
+    "char": ""
+  },
+  "surah007": {
+    "ligature": "surah007",
+    "glyphId": 31,
+    "codepoint": 57351,
+    "char": ""
+  },
+  "surah006": {
+    "ligature": "surah006",
+    "glyphId": 30,
+    "codepoint": 57350,
+    "char": ""
+  },
+  "surah005": {
+    "ligature": "surah005",
+    "glyphId": 29,
+    "codepoint": 57349,
+    "char": ""
+  },
+  "surah004": {
+    "ligature": "surah004",
+    "glyphId": 28,
+    "codepoint": 57348,
+    "char": ""
+  },
+  "surah003": {
+    "ligature": "surah003",
+    "glyphId": 27,
+    "codepoint": 57347,
+    "char": ""
+  },
+  "surah002": {
+    "ligature": "surah002",
+    "glyphId": 26,
+    "codepoint": 57346,
+    "char": ""
+  },
+  "surah001": {
+    "ligature": "surah001",
+    "glyphId": 25,
+    "codepoint": 57345,
+    "char": ""
+  },
+  "surah-icon": {
+    "ligature": "surah-icon",
+    "glyphId": 24,
+    "codepoint": 57344,
+    "char": ""
+  }
+}

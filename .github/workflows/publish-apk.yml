@@ -2,10 +2,11 @@ name: Publish Prebuilt Debug APK
 
 on:
   push:
+    branches:
+      - main
+      - master
     paths:
       - "apk-distribution/app-debug.apk"
-      - "apk-distribution/app-debug.apk.sha256"
-      - ".github/workflows/publish-apk.yml"
   workflow_dispatch:
 
 permissions:
@@ -92,10 +93,11 @@ jobs:
             exit 1
           fi
 
+          RELEASE_NOTES="$(printf 'Prebuilt verified Android Debug APK.\n\n- Asset: `app-debug.apk`\n- Size: `%s bytes`\n- SHA-256: `%s`' "$APK_BYTES" "$APK_SHA256")"
           RELEASE_URL="$(gh release create "$RELEASE_TAG" \
             "${APK_PATH}#app-debug.apk" \
             --title "Debug APK (${RELEASE_TAG})" \
-            --notes "Prebuilt verified Android Debug APK.\n\n- Asset: \`app-debug.apk\`\n- Size: \`${APK_BYTES} bytes\`\n- SHA-256: \`${APK_SHA256}\`" \
+            --notes "$RELEASE_NOTES" \
             --latest)"
 
           echo "release_url=$RELEASE_URL" >> "$GITHUB_OUTPUT"

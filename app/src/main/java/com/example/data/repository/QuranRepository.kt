@@ -119,71 +119,77 @@ class QuranRepository(private val quranDao: QuranDao) {
 
     suspend fun getMushafPage(pageNumber: Int): MushafPageData {
         val safePage = pageNumber.coerceIn(1, 604)
-        val words = quranDao.getWordsForPage(safePage).map { it.toDomain() }
-        val ayahs = quranDao.getAyahsForPage(safePage).map { it.toDomain() }
+        val layoutRows = quranDao.getV2LayoutForPage(safePage)
+        val pageWords = quranDao.getV2WordsForPage(safePage).map { it.toDomain() }
+        val wordsById = pageWords.associateBy { it.id }
         val surahsById = getAllSurahs().associateBy { it.id }
 
-        val wordsByLine: Map<Int, List<MushafWord>> = words.groupBy { it.lineNumber }
-        val headerLines = mutableMapOf<Int, MushafLineItem.SurahHeaderLine>()
-        val basmalahLines = mutableMapOf<Int, MushafLineItem.BasmalahLine>()
-
-        val surahStartsOnPage = words
-            .filter { it.ayahNumber == 1 && it.positionInAyah == 1 && !it.isEndMarker }
-            .distinctBy { it.surahId }
-
-        for (startWord in surahStartsOnPage) {
-            val surah = surahsById[startWord.surahId] ?: continue
-            val firstLine = startWord.lineNumber
-            if (surah.bismillahPre) {
-                if (firstLine == 2) {
-                    basmalahLines[1] = MushafLineItem.BasmalahLine(lineNumber = 1, surahId = surah.id)
-                } else {
-                    if (firstLine - 2 >= 1) {
-                        headerLines[firstLine - 2] = MushafLineItem.SurahHeaderLine(firstLine - 2, surah)
-                    }
-                    if (firstLine - 1 >= 1) {
-                        basmalahLines[firstLine - 1] = MushafLineItem.BasmalahLine(firstLine - 1, surah.id)
-                    }
-                }
-            } else {
-                if (firstLine - 1 >= 1) {
-                    headerLines[firstLine - 1] = MushafLineItem.SurahHeaderLine(firstLine - 1, surah)
-                }
-            }
+        val needsBasmalah = layoutRows.any { it.lineType == "basmallah" }
+        val basmalahWords = if (needsBasmalah) {
+            quranDao.getBasmalahV2Words().map { it.toDomain() }
+        } else {
+            emptyList()
         }
-
-        if (safePage < 604 && 15 !in wordsByLine && 15 !in headerLines && 15 !in basmalahLines) {
-            val nextPageWords = quranDao.getWordsForPage(safePage + 1)
-            val nextStart = nextPageWords.firstOrNull { it.ayahNumber == 1 && it.positionInAyah == 1 && it.lineNumber == 2 }
-            if (nextStart != null) {
-                val nextSurah = surahsById[nextStart.surahId]
-                if (nextSurah != null && nextSurah.bismillahPre) {
-                    headerLines[15] = MushafLineItem.SurahHeaderLine(15, nextSurah)
-                }
-            }
-        }
-
-        val isCenteredPage = safePage == 1 || safePage == 2
-        val maxLine = if (isCenteredPage) 8 else 15
 
         val lineItems = buildList {
-            for (ln in 1..maxLine) {
-                when {
-                    ln in headerLines -> add(headerLines.getValue(ln))
-                    ln in basmalahLines -> add(basmalahLines.getValue(ln))
-                    ln in wordsByLine -> add(
-                        MushafLineItem.WordsLine(
-                            lineNumber = ln,
-                            words = wordsByLine.getValue(ln),
-                            isCentered = isCenteredPage
+            for (row in layoutRows) {
+                when (row.lineType) {
+                    "surah_name" -> {
+                        val surah = row.surahNumber?.let { surahsById[it] } ?: continue
+                        add(
+                            MushafLineItem.SurahHeaderLine(
+                                lineNumber = row.lineNumber,
+                                surah = surah
+                            )
                         )
-                    )
+                    }
+
+                    "basmallah" -> {
+                        add(
+                            MushafLineItem.BasmalahLine(
+                                lineNumber = row.lineNumber,
+                                words = basmalahWords,
+                                surahId = 0
+                            )
+                        )
+                    }
+
+                    "ayah" -> {
+                        val firstId = row.firstWordId
+                        val lastId = row.lastWordId
+                        val lineWords = if (firstId != null && lastId != null) {
+                            (firstId..lastId).mapNotNull { id -> wordsById[id] }.ifEmpty {
+                                quranDao.getV2WordsInIdRange(firstId, lastId).map { it.toDomain() }
+                            }
+                        } else {
+                            pageWords.filter { it.lineNumber == row.lineNumber }
+                        }
+                        if (lineWords.isNotEmpty()) {
+                            add(
+                                MushafLineItem.WordsLine(
+                                    lineNumber = row.lineNumber,
+                                    words = lineWords,
+                                    isCentered = row.isCentered == 1,
+                                    firstWordId = firstId ?: lineWords.first().id,
+                                    lastWordId = lastId ?: lineWords.last().id
+                                )
+                            )
+                        }
+                    }
                 }
             }
+        }
+
+        val ayahIdsOnPage = pageWords.map { it.ayahId }.distinct()
+        val ayahs = if (ayahIdsOnPage.isNotEmpty()) {
+            quranDao.getAyahsByIds(ayahIdsOnPage).map { it.toDomain() }
+        } else {
+            quranDao.getAyahsForPage(safePage).map { it.toDomain() }
         }
 
         val firstAyah = ayahs.firstOrNull()
-        val primarySurah = firstAyah?.let { surahsById[it.surahId] }
+        val firstSurahHeader = lineItems.filterIsInstance<MushafLineItem.SurahHeaderLine>().firstOrNull()?.surah
+        val primarySurah = firstAyah?.let { surahsById[it.surahId] } ?: firstSurahHeader
 
         return MushafPageData(
             pageNumber = safePage,

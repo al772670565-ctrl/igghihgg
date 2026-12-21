@@ -71,4 +71,26 @@ interface QuranDao {
 
     @Query("SELECT COUNT(*) FROM word_meanings")
     suspend fun getTotalWordMeaningsCount(): Int
+
+    @Query("SELECT * FROM mushaf_v2_layout WHERE pageNumber = :pageNumber ORDER BY lineNumber ASC")
+    suspend fun getV2LayoutForPage(pageNumber: Int): List<MushafV2LayoutEntity>
+
+    @Query("SELECT * FROM mushaf_v2_words WHERE id BETWEEN :firstWordId AND :lastWordId ORDER BY id ASC")
+    suspend fun getV2WordsInIdRange(firstWordId: Int, lastWordId: Int): List<MushafV2WordEntity>
+
+    @Query("SELECT * FROM mushaf_v2_words WHERE pageNumber = :pageNumber ORDER BY id ASC")
+    suspend fun getV2WordsForPage(pageNumber: Int): List<MushafV2WordEntity>
+
+    @Query("SELECT * FROM mushaf_v2_words WHERE ayahId = 1 AND positionInAyah <= 4 ORDER BY positionInAyah ASC")
+    suspend fun getBasmalahV2Words(): List<MushafV2WordEntity>
+
+    @Query("SELECT * FROM ayahs WHERE id IN (:ayahIds) ORDER BY id ASC")
+    suspend fun getAyahsByIds(ayahIds: List<Int>): List<AyahEntity>
+
+    @Query("SELECT COUNT(DISTINCT pageNumber) FROM mushaf_v2_layout")
+    suspend fun getV2DistinctPageCount(): Int
+
+    @Query("SELECT surahNumber FROM mushaf_v2_layout WHERE lineType = 'surah_name' ORDER BY pageNumber ASC, lineNumber ASC")
+    suspend fun getAllV2SurahHeaderNumbers(): List<Int>
 }
+

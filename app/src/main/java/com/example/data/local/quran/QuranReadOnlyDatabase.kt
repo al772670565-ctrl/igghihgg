@@ -13,9 +13,11 @@ import androidx.room.RoomDatabase
         TafsirSourceEntity::class,
         TafsirEntryEntity::class,
         WordMeaningEntity::class,
-        AyahSearchIndexEntity::class
+        AyahSearchIndexEntity::class,
+        MushafV2LayoutEntity::class,
+        MushafV2WordEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class QuranReadOnlyDatabase : RoomDatabase() {
